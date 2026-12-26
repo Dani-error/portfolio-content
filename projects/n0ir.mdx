@@ -1,0 +1,39 @@
+---
+title: "n0ir"
+description: "iOS 6 on the iPod touch 6G, a device Apple never made it for, running on a patched iOS 10 kernel."
+date: "2026-12-25"
+tags: ["iOS", "Reverse Engineering", "Kernel", "ARM", "Python", "C"]
+github: "https://github.com/Dani-error/n0ir"
+featured: true
+---
+
+n0ir installs **iOS 6.1.4 on the iPod touch 6G**, which shipped with iOS 8.4. It's Apple's own system, taken from the iPhone 5 firmware, not a theme or a remake. One command does the whole install, from macOS or Linux.
+
+## How It Works
+
+iOS 6 has no drivers for this iPod's A8 chip, and its kernel can't run on it. iOS 10.2.1 has every driver and was still able to run 32-bit programs. So n0ir keeps **iOS 10's kernel** and puts **iOS 6 on top of it**.
+
+1. The **checkm8** bootrom exploit lets the iPod start boot files that Apple didn't sign.
+2. A patched boot chain loads the iOS 10.2.1 kernel, with 35 patches applied.
+3. That kernel starts iOS 6, which is adapted to hardware it has never heard of.
+
+The exploit doesn't survive a power-off, so the iPod is **tethered**: it needs a computer to start again.
+
+## The Hard Parts
+
+- **Two systems, one kernel.** Almost four years of changes separate them. Threads, display, touch, Wi-Fi and the keystore all had to accept requests in iOS 6's format again. Patches are found by matching instructions, not by fixed addresses.
+- **Page size.** iOS 6 expects 4 KB memory pages and the A8 kernel uses 16 KB. Libraries that shared a page crashed, often far from where the problem was.
+- **Graphics.** iOS 6 has no driver for this GPU, so it uses iOS 10's OpenGL libraries. Their shader compiler is 64-bit only, so it runs as a separate process and answers over a socket.
+- **Old tweaks.** Jailbreak packages from 2013 don't load on this kernel as they are. A small service converts them when they're installed.
+
+## What Works
+
+- Touch, Wi-Fi, Bluetooth, audio and motion sensors
+- Both cameras, flash, and 720p video recording
+- Cydia and tweaks, as an option
+
+HDR photos, video stabilisation and signing in with an Apple ID don't work. Since it's an old system with its protections reduced, it's a project to enjoy, not a device to keep private data on.
+
+## Credits
+
+n0ir builds on [Skeuse](https://github.com/KiwiOnGit/Skeuse) by **KiwiOnGit**, who did this first on the iPhone SE. The method, most of the kernel patches and the base of the GPU, camera, Wi-Fi and video code come from there. My work was bringing it to the A8 and the iPod's own hardware, and turning it into a one-command installer. The full list is in the [repository](https://github.com/Dani-error/n0ir#credits).
